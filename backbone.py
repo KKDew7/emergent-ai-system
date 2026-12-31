@@ -17,7 +17,7 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-MODEL_NAME = "llama-3.3-70b-versatile"
+MODEL_NAME = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 client: Optional[Groq] = None
 
 
@@ -39,12 +39,13 @@ def call_llm(system_prompt: str, user_message: str, temperature: float) -> str:
     """Call Groq chat completions with graceful error and rate-limit handling."""
     try:
         active_client = get_client()
+        model = os.environ.get("GROQ_MODEL") or MODEL_NAME
         chat_completion = active_client.chat.completions.create(
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_message},
             ],
-            model=MODEL_NAME,
+            model=model,
             temperature=temperature,
         )
     except RateLimitError as exc:
