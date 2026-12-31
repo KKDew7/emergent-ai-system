@@ -8,13 +8,16 @@ class BaseAgent:
         self.min_words = min_words
         self.temperature = temperature
 
-    def run(self, memory: SessionMemory):
-        # To be implemented by each specific agent
-        pass
+    def run(self, memory: SessionMemory) -> SessionMemory:
+        raise NotImplementedError("Subclasses must implement run().")
+
+
+def _safe_str(value) -> str:
+    return value if isinstance(value, str) else ""
 
 class TutorAgent(BaseAgent):
     def __init__(self):
-        # Concept Explainer: High temp (0.75) for creative analogies, 80 min words[cite: 1]
+        # Concept Explainer: High temp (0.75) for creative analogies, 80 min words
         super().__init__(role="Concept Explainer", min_words=80, temperature=0.75)
         
     def run(self, memory: SessionMemory) -> SessionMemory:
@@ -26,12 +29,12 @@ class TutorAgent(BaseAgent):
         user_message = f"Topic: {memory.topic}\nStudent Question: {memory.student_question}"
         
         output = call_llm(system_prompt, user_message, self.temperature)
-        memory.tutor_output = output
+        memory.tutor_output = _safe_str(output)
         return memory
 
 class ProblemSolverAgent(BaseAgent):
     def __init__(self):
-        # Step-by-Step Solver: Low temp (0.30) for deterministic, verifiable reasoning, 100 min words[cite: 1]
+        # Step-by-Step Solver: Low temp (0.30) for deterministic, verifiable reasoning, 100 min words
         super().__init__(role="Step-by-Step Solver", min_words=100, temperature=0.30)
         
     def run(self, memory: SessionMemory) -> SessionMemory:
@@ -47,12 +50,12 @@ class ProblemSolverAgent(BaseAgent):
         )
         
         output = call_llm(system_prompt, user_message, self.temperature)
-        memory.solver_output = output
+        memory.solver_output = _safe_str(output)
         return memory
 
 class EvaluatorAgent(BaseAgent):
     def __init__(self):
-        # Critical Reviewer: Temp (0.40) to balance judgment with nuance, 60 min words[cite: 1]
+        # Critical Reviewer: Temp (0.40) to balance judgment with nuance, 60 min words
         super().__init__(role="Critical Reviewer", min_words=60, temperature=0.40)
         
     def run(self, memory: SessionMemory) -> SessionMemory:
@@ -67,12 +70,12 @@ class EvaluatorAgent(BaseAgent):
         )
         
         output = call_llm(system_prompt, user_message, self.temperature)
-        memory.evaluator_output = output
+        memory.evaluator_output = _safe_str(output)
         return memory
 
 class FeedbackAgent(BaseAgent):
     def __init__(self):
-        # Feedback Synthesiser: High temp (0.80) for supportive synthesis, 60 min words[cite: 1]
+        # Feedback Synthesiser: High temp (0.80) for supportive synthesis, 60 min words
         super().__init__(role="Feedback Synthesiser", min_words=60, temperature=0.80)
         
     def run(self, memory: SessionMemory) -> SessionMemory:
@@ -87,12 +90,12 @@ class FeedbackAgent(BaseAgent):
         )
         
         output = call_llm(system_prompt, user_message, self.temperature)
-        memory.feedback_output = output
+        memory.feedback_output = _safe_str(output)
         return memory
 
 class PlannerAgent(BaseAgent):
     def __init__(self):
-        # Learning Planner: Moderate temp (0.50) for structured planning, 80 min words[cite: 1]
+        # Learning Planner: Moderate temp (0.50) for structured planning, 80 min words
         super().__init__(role="Learning Planner", min_words=80, temperature=0.50)
         
     def run(self, memory: SessionMemory) -> SessionMemory:
@@ -103,12 +106,13 @@ class PlannerAgent(BaseAgent):
             f"Please write at least {self.min_words} words."
         )
         user_message = (
+            f"Topic: {memory.topic}\n"
             f"Evaluator's Notes: {memory.evaluator_output}\n"
             f"Synthesized Feedback: {memory.feedback_output}"
         )
         
         output = call_llm(system_prompt, user_message, self.temperature)
-        memory.planner_output = output
+        memory.planner_output = _safe_str(output)
         return memory
 
 class ExternalExaminerAgent(BaseAgent):
@@ -132,5 +136,5 @@ class ExternalExaminerAgent(BaseAgent):
         )
         
         output = call_llm(system_prompt, user_message, self.temperature)
-        memory.examiner_output = output
+        memory.examiner_output = _safe_str(output)
         return memory
