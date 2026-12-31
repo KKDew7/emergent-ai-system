@@ -11,7 +11,7 @@ def call_llm(system_prompt, user_message, temperature):
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_message}
         ],
-        model="qwen/qwen3.8-27b",
+        model="llama-3.1-8b-instant",
         temperature=temperature
     )
     return chat_completion.choices[0].message.content
